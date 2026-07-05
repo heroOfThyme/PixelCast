@@ -58,9 +58,9 @@ struct ContentView: View {
             print("Time period: \(snapshot.timePeriod)")
             print("Hourly forecast (\(snapshot.hourlyForecast.count) hours):")
             for entry in snapshot.hourlyForecast {
-                let formatter = DateFormatter()
-                formatter.dateFormat = "HH:mm"
-                let hourStr = formatter.string(from: entry.hour)
+                // why: WeatherKit dates are UTC instants; format in local timezone for display
+                // why: This matters for UI later — users expect to see their local time
+                let hourStr = entry.hour.formatted(date: .omitted, time: .shortened)
                 print("  \(hourStr): \(String(format: "%.1f", entry.temperature))°C, \(entry.weatherType)")
             }
             print("==========================================")
