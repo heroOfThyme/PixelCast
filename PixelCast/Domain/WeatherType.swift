@@ -7,7 +7,7 @@
 
 // why: Our simplified weather taxonomy — 6 core types that map cleanly to scenes
 // why: Future cases (heavyRain, sleet) currently resolve to closest existing type
-enum WeatherType {
+enum WeatherType: Hashable, CaseIterable {
     case clear
     case partlyCloudy
     case rain

@@ -7,42 +7,36 @@
 
 import SwiftUI
 
-// why: Phase 0 proof view - demonstrates crisp pixel art scaling and low-fps animation
+// why: Phase 2 — Scene engine with debug picker
 struct ContentView: View {
     private let weatherClient = WeatherClient()
 
+    // why: State for debug scene picker
+    @State private var selectedWeather: WeatherType = .clear
+    @State private var selectedTime: TimePeriod = .day
+
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .bottom) {
-                // Sky background - fills the entire screen
-                Image("proof_sky")
-                    .resizable()
-                    .interpolation(.none) // why: nearest-neighbor prevents blur
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .clipped()
+        ZStack {
+            // Scene view driven by descriptor
+            PondSceneView(descriptor: SceneDescriptor(
+                weatherType: selectedWeather,
+                timePeriod: selectedTime
+            ))
+            .statusBarHidden()
 
-                // Pond at bottom - explicit frame preserves 2:1 ratio (160×80 source)
-                Image("proof_pond")
-                    .resizable()
-                    .interpolation(.none) // why: keeps pixels crisp
-                    .aspectRatio(contentMode: .fill)
-                    .frame(
-                        width: geometry.size.width,
-                        height: geometry.size.width * (80 / 160) // why: preserve 2:1 aspect ratio
-                    )
-                    .clipped()
-
-                // Animated frog positioned above the pond
-                AnimatedFrog()
-                    .frame(width: 64, height: 64) // why: 32px source scaled 2x for visibility
-                    .offset(y: -40) // why: position frog on the pond surface
+            // Debug scene picker overlay (bottom of screen)
+            VStack {
+                Spacer()
+                DebugScenePicker(
+                    selectedWeather: $selectedWeather,
+                    selectedTime: $selectedTime
+                )
+                .padding()
+                .background(Palette.cc29_06.opacity(0.8))  // Semi-transparent dark background
             }
         }
-        .ignoresSafeArea() // why: ensures scene fills entire screen, including notch/home indicator areas
-        .statusBarHidden() // why: full-screen pixel art experience
         .task {
-            // why: .task ties async work to view lifetime - cancels if view disappears
+            // why: Phase 1 weather fetch still works (console print only)
             await fetchAndPrintWeather()
         }
     }
@@ -70,17 +64,34 @@ struct ContentView: View {
     }
 }
 
-// why: Separate view for frog animation - alternates between two frames at 4fps
-struct AnimatedFrog: View {
+// why: Temporary debug UI — becomes the art-review tool for Phases 3–4
+struct DebugScenePicker: View {
+    @Binding var selectedWeather: WeatherType
+    @Binding var selectedTime: TimePeriod
+
     var body: some View {
-        // why: TimelineView with .animation schedule redraws at fixed intervals
-        // minimumInterval: 0.25 = 1/4 second = 4 fps
-        TimelineView(.animation(minimumInterval: 0.25)) { timeline in
-            let frame = Int(timeline.date.timeIntervalSinceReferenceDate * 4) % 2
-            Image(frame == 0 ? "proof_frog_00" : "proof_frog_01")
-                .resizable()
-                .interpolation(.none) // why: crisp pixels, never blur
-                .aspectRatio(contentMode: .fit)
+        VStack(spacing: 12) {
+            Text("Debug Scene Picker")
+                .font(.caption)
+                .foregroundColor(Palette.moonWhite)
+
+            // Weather type picker
+            Picker("Weather", selection: $selectedWeather) {
+                Text("Clear").tag(WeatherType.clear)
+                Text("Partly Cloudy").tag(WeatherType.partlyCloudy)
+                Text("Rain").tag(WeatherType.rain)
+                Text("Snow").tag(WeatherType.snow)
+                Text("Storm").tag(WeatherType.storm)
+                Text("Fog").tag(WeatherType.fog)
+            }
+            .pickerStyle(.segmented)
+
+            // Time period picker
+            Picker("Time", selection: $selectedTime) {
+                Text("Day").tag(TimePeriod.day)
+                Text("Night").tag(TimePeriod.night)
+            }
+            .pickerStyle(.segmented)
         }
     }
 }

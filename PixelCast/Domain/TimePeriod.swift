@@ -6,7 +6,7 @@
 //
 
 // why: Time-of-day categories for scene selection, derived from sun events (not clock time)
-enum TimePeriod {
+enum TimePeriod: Hashable, CaseIterable {
     case day
     case night
 
