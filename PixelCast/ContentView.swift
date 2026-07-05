@@ -11,7 +11,7 @@ import SwiftUI
 struct ContentView: View {
     var body: some View {
         GeometryReader { geometry in
-            ZStack {
+            ZStack(alignment: .bottom) {
                 // Sky background - fills the entire screen
                 Image("proof_sky")
                     .resizable()
@@ -20,23 +20,21 @@ struct ContentView: View {
                     .frame(width: geometry.size.width, height: geometry.size.height)
                     .clipped()
 
-                // Pond at bottom
-                VStack {
-                    Spacer()
-                    Image("proof_pond")
-                        .resizable()
-                        .interpolation(.none) // why: keeps pixels crisp
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: geometry.size.width)
-                }
+                // Pond at bottom - explicit frame preserves 2:1 ratio (160×80 source)
+                Image("proof_pond")
+                    .resizable()
+                    .interpolation(.none) // why: keeps pixels crisp
+                    .aspectRatio(contentMode: .fill)
+                    .frame(
+                        width: geometry.size.width,
+                        height: geometry.size.width * (80 / 160) // why: preserve 2:1 aspect ratio
+                    )
+                    .clipped()
 
-                // Animated frog on the pond
-                VStack {
-                    Spacer()
-                    AnimatedFrog()
-                        .frame(width: 64, height: 64) // why: 32px source scaled 2x for visibility
-                }
-                .padding(.bottom, 40) // why: position frog on the pond surface
+                // Animated frog positioned above the pond
+                AnimatedFrog()
+                    .frame(width: 64, height: 64) // why: 32px source scaled 2x for visibility
+                    .offset(y: -40) // why: position frog on the pond surface
             }
         }
         .ignoresSafeArea() // why: ensures scene fills entire screen, including notch/home indicator areas
