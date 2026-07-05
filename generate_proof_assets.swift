@@ -45,6 +45,10 @@ func createFrogImage(width: Int, height: Int, withDot: Bool) -> CGImage? {
         return nil
     }
 
+    // why: Core Graphics uses bottom-left origin; flip to top-left for correct rendering
+    context.translateBy(x: 0, y: CGFloat(height))
+    context.scaleBy(x: 1.0, y: -1.0)
+
     // Clear background
     context.clear(CGRect(x: 0, y: 0, width: width, height: height))
 

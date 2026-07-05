@@ -38,8 +38,8 @@ struct ContentView: View {
                 }
                 .padding(.bottom, 40) // why: position frog on the pond surface
             }
-            .ignoresSafeArea()
         }
+        .ignoresSafeArea() // why: ensures scene fills entire screen, including notch/home indicator areas
         .statusBarHidden() // why: full-screen pixel art experience
     }
 }
