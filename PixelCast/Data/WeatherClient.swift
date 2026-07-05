@@ -37,11 +37,16 @@ struct WeatherClient {
 
         // why: Get today's sun events from daily forecast
         let today = dailyForecast.first
-        let sunEvents = today?.sun ?? SunEvents()
 
         // why: Map WeatherKit types to our domain types
         let weatherType = WeatherType(from: currentWeather.condition)
-        let timePeriod = TimePeriod(from: sunEvents)
+        let timePeriod: TimePeriod
+        if let sun = today?.sun {
+            timePeriod = TimePeriod(from: sun)
+        } else {
+            // why: If sun events unavailable, default to day
+            timePeriod = .day
+        }
 
         // why: Extract next 12 hourly entries
         let hourlyEntries = hourlyForecast.forecast.prefix(12).map { hour in

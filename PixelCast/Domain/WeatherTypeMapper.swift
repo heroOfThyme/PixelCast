@@ -25,8 +25,8 @@ extension WeatherType {
             self = .partlyCloudy
 
         // Rain conditions
-        // why: drizzle, light rain, and rain all map to rain scene
-        case .drizzle, .rain, .heavyRain:
+        // why: drizzle, rain, heavy rain, and sun showers all map to rain scene
+        case .drizzle, .rain, .heavyRain, .sunShowers:
             self = .rain
 
         // Freezing rain / sleet
@@ -37,16 +37,21 @@ extension WeatherType {
             self = .sleet  // why: future case, currently maps to snow in scenes
 
         // Snow conditions
-        // why: flurries, light snow, snow, and heavy snow all map to snow scene
-        case .flurries, .snow, .heavySnow:
+        // why: flurries, sun flurries, snow, and heavy snow all map to snow scene
+        case .flurries, .sunFlurries, .snow, .heavySnow:
             self = .snow
-        case .blowingSnow:
+        case .blowingSnow, .blizzard:
             self = .snow
 
         // Winter mix
         // why: wintry mix combines rain/snow, default to snow for visual impact
         case .wintryMix:
             self = .snow
+
+        // Hail
+        // why: hail is a storm-level precipitation event
+        case .hail:
+            self = .storm
 
         // Thunderstorms
         // why: all thunderstorm variants map to storm scene
@@ -66,11 +71,6 @@ extension WeatherType {
         // Tropical / severe
         // why: tropical storm and hurricane map to storm (most dramatic scene)
         case .tropicalStorm, .hurricane:
-            self = .storm
-
-        // Tornado
-        // why: tornado maps to storm scene
-        case .tornado:
             self = .storm
 
         // Hot / frigid (no precipitation)
