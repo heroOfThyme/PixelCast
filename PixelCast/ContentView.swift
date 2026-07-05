@@ -6,56 +6,59 @@
 //
 
 import SwiftUI
-import SwiftData
 
+// why: Phase 0 proof view - demonstrates crisp pixel art scaling and low-fps animation
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
-
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
-                }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
+        GeometryReader { geometry in
+            ZStack {
+                // Sky background - fills the entire screen
+                Image("proof_sky")
+                    .resizable()
+                    .interpolation(.none) // why: nearest-neighbor prevents blur
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: geometry.size.width, height: geometry.size.height)
+                    .clipped()
 
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
+                // Pond at bottom
+                VStack {
+                    Spacer()
+                    Image("proof_pond")
+                        .resizable()
+                        .interpolation(.none) // why: keeps pixels crisp
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: geometry.size.width)
+                }
 
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+                // Animated frog on the pond
+                VStack {
+                    Spacer()
+                    AnimatedFrog()
+                        .frame(width: 64, height: 64) // why: 32px source scaled 2x for visibility
+                }
+                .padding(.bottom, 40) // why: position frog on the pond surface
             }
+            .ignoresSafeArea()
+        }
+        .statusBarHidden() // why: full-screen pixel art experience
+    }
+}
+
+// why: Separate view for frog animation - alternates between two frames at 4fps
+struct AnimatedFrog: View {
+    var body: some View {
+        // why: TimelineView with .animation schedule redraws at fixed intervals
+        // minimumInterval: 0.25 = 1/4 second = 4 fps
+        TimelineView(.animation(minimumInterval: 0.25)) { timeline in
+            let frame = Int(timeline.date.timeIntervalSinceReferenceDate * 4) % 2
+            Image(frame == 0 ? "proof_frog_00" : "proof_frog_01")
+                .resizable()
+                .interpolation(.none) // why: crisp pixels, never blur
+                .aspectRatio(contentMode: .fit)
         }
     }
 }
 
 #Preview {
     ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
 }
