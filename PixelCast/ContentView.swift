@@ -9,6 +9,8 @@ import SwiftUI
 
 // why: Phase 0 proof view - demonstrates crisp pixel art scaling and low-fps animation
 struct ContentView: View {
+    private let weatherClient = WeatherClient()
+
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .bottom) {
@@ -39,6 +41,32 @@ struct ContentView: View {
         }
         .ignoresSafeArea() // why: ensures scene fills entire screen, including notch/home indicator areas
         .statusBarHidden() // why: full-screen pixel art experience
+        .task {
+            // why: .task ties async work to view lifetime - cancels if view disappears
+            await fetchAndPrintWeather()
+        }
+    }
+
+    // why: Fetch weather on app launch and print to console for verification
+    private func fetchAndPrintWeather() async {
+        do {
+            let snapshot = try await weatherClient.fetchWeather()
+            print("=== Weather Snapshot for Burlington, ON ===")
+            print("Temperature: \(String(format: "%.1f", snapshot.temperature))°C")
+            print("Feels like: \(String(format: "%.1f", snapshot.apparentTemperature))°C")
+            print("Weather: \(snapshot.weatherType)")
+            print("Time period: \(snapshot.timePeriod)")
+            print("Hourly forecast (\(snapshot.hourlyForecast.count) hours):")
+            for entry in snapshot.hourlyForecast {
+                let formatter = DateFormatter()
+                formatter.dateFormat = "HH:mm"
+                let hourStr = formatter.string(from: entry.hour)
+                print("  \(hourStr): \(String(format: "%.1f", entry.temperature))°C, \(entry.weatherType)")
+            }
+            print("==========================================")
+        } catch {
+            print("❌ Weather fetch failed: \(error)")
+        }
     }
 }
 
